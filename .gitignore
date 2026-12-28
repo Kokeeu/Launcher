@@ -1,0 +1,12 @@
+out/
+*.keystore
+*.p12
+*.jks
+*.apk
+*.idsig
+*.jar
+*.zip
+.env*
+.idea/
+.vscode/
+local.properties

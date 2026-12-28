@@ -1,0 +1,41 @@
+name: Brisa APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Android SDK
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - name: Probar, compilar, firmar y verificar
+        env:
+          BRISA_KEYSTORE_B64: ${{ secrets.BRISA_KEYSTORE_B64 }}
+          BRISA_PASSWORD: ${{ secrets.BRISA_PASSWORD }}
+        run: node build.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Brisa-TV
+          if-no-files-found: error
+          path: |
+            out/Brisa.apk
+            out/Brisa.apk.sha256
+            out/Inicio.png
+            out/Apps.png
