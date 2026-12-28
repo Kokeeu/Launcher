@@ -100,6 +100,31 @@ public final class Art {
     public static void main(String[] args) throws Exception {
         File dir=new File(args[0],"drawable-nodpi");
         dir.mkdirs();
+        if (args.length > 1 && args[1].equals("inicio")) {
+            for (boolean wide : new boolean[]{false,true}) {
+                int width=wide?320:192, height=wide?180:192;
+                BufferedImage pic=new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
+                Graphics2D art=paint(pic);
+                art.setPaint(new GradientPaint(0,0,c(0x154454),width,height,c(0x071522)));
+                art.fillRoundRect(0,0,width,height,wide?0:50,wide?0:50);
+                art.setColor(c(0x9af7dc));
+                art.setStroke(new BasicStroke(10,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+                if (wide) { art.translate(97,0); art.scale(.65,.65); }
+                art.drawPolyline(new int[]{33,96,159},new int[]{83,31,83},3);
+                art.drawPolyline(new int[]{49,49,143,143},new int[]{76,154,154,76},4);
+                Graphics2D inner=(Graphics2D)art.create();
+                inner.translate(96,105);
+                mark(inner); inner.dispose(); art.dispose();
+                if (wide) {
+                    art=paint(pic); art.setColor(Color.WHITE);
+                    art.setFont(new Font("SansSerif",Font.BOLD,31));
+                    art.drawString("Inicio Brisa",(width-art.getFontMetrics().stringWidth("Inicio Brisa"))/2,148);
+                    art.dispose();
+                }
+                ImageIO.write(pic,"png",new File(dir,wide?"start_banner.png":"start_mark.png"));
+            }
+            return;
+        }
         BufferedImage bg=valley();
         ImageIO.write(bg,"jpg",new File(dir,"valle.jpg"));
         BufferedImage icon=new BufferedImage(192,192,BufferedImage.TYPE_INT_ARGB);

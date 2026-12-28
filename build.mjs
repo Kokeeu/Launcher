@@ -1,10 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+const helper = process.argv.includes('--inicio');
+const source = helper ? 'inicio' : '.';
+const output = helper ? 'InicioBrisa.apk' : 'Brisa.apk';
 const env = process.env;
 const { BRISA_KEYSTORE_B64: key, BRISA_PASSWORD: pass } = env;
 delete env.BRISA_KEYSTORE_B64;
@@ -31,18 +34,24 @@ const files = dir => readdirSync(dir, {withFileTypes:true}).flatMap(entry => {
   return entry.isDirectory() ? files(path) : [path];
 });
 const tools = w('tools');
-javac('-d',tools,'tools/Art.java','tools/Check.java','tools/Preview.java','src/Model.java','src/Design.java');
-java('-ea','-cp',tools,'cr.brisa.tv.Check');
-java('-cp',tools,'Art',w('res'));
-java('-cp',tools,'cr.brisa.tv.Preview',w('res/drawable-nodpi/valle.jpg'),'out');
+cpSync(join(source,'res'),w('res'),{recursive:true});
+if (helper) {
+  javac('-d',tools,'tools/Art.java','inicio/tests/TestGate.java','inicio/src/Gate.java');
+  java('-ea','-cp',tools,'cr.brisa.inicio.TestGate');
+  java('-cp',tools,'Art',w('res'),'inicio');
+} else {
+  javac('-d',tools,'tools/Art.java','tools/Check.java','tools/Preview.java','src/Model.java','src/Design.java');
+  java('-ea','-cp',tools,'cr.brisa.tv.Check');
+  java('-cp',tools,'Art',w('res'));
+  java('-cp',tools,'cr.brisa.tv.Preview',w('res/drawable-nodpi/valle.jpg'),'out');
+}
 if (process.argv.includes('--preview')) process.exit(0);
 if (!existsSync(android)) throw new Error('Falta la plataforma del SDK. Se esperaba ' + android);
-copyFileSync('res/values/theme.xml',w('res/values/theme.xml'));
 const aapt = join(bt,'aapt2' + suffix);
 run(aapt,['compile','--dir',w('res'),'-o',w('res.zip')]);
-run(aapt,['link','-I',android,'--manifest','AndroidManifest.xml','--java',w('src'),
+run(aapt,['link','-I',android,'--manifest',join(source,'AndroidManifest.xml'),'--java',w('src'),
   '-o',w('base.apk'),w('res.zip')]);
-javac('--release','8','-cp',android,'-d',w('classes'),...files('src').filter(f=>f.endsWith('.java')),...files(w('src')));
+javac('--release','8','-cp',android,'-d',w('classes'),...files(join(source,'src')).filter(f=>f.endsWith('.java')),...files(w('src')));
 java('-cp',join(bt,'lib/d8.jar'),'com.android.tools.r8.D8','--min-api','26','--release','--lib',android,
   '--output',w('dex'),...files(w('classes')));
 run(program('jar'),['uf',w('base.apk'),'-C',w('dex'),'classes.dex']);
@@ -67,6 +76,6 @@ run(join(bt,'zipalign' + suffix),['-c','4',apk]);
 run(aapt,['dump','badging',apk]);
 const bytes = readFileSync(apk);
 const hash = createHash('sha256').update(bytes).digest('hex');
-copyFileSync(apk,'out/Brisa.apk');
-writeFileSync('out/Brisa.apk.sha256',hash + '  Brisa.apk\n');
+copyFileSync(apk,join('out',output));
+writeFileSync(join('out',output+'.sha256'),hash + '  ' + output + '\n');
 console.log('APK verificado. ' + bytes.length + ' bytes. SHA-256 ' + hash);

@@ -22,3 +22,13 @@ En una PC con Java 17 y Node 20 o posterior, ejecutá `node build.mjs --preview`
 ## Firma
 
 El flujo usa una clave temporal de prueba si no se configuran secretos. Cada compilación con una clave distinta requiere desinstalar la versión anterior de Brisa y volver a asignar las favoritas. Para actualizaciones que conserven los ajustes, configurá antes de la primera instalación los secretos de Actions `BRISA_KEYSTORE_B64` (almacén PKCS12 en Base64, alias `brisa`) y `BRISA_PASSWORD` (misma contraseña para el almacén y la clave). Conservá el original en una ubicación privada. No subás claves al repositorio.
+
+## Inicio Brisa • complemento opcional
+
+Si la TV sigue abriendo Google TV y querés que se muestre Brisa a continuación, descargá el artefacto **Inicio-Brisa**. Instalá únicamente `InicioBrisa.apk` si Brisa ya funciona. Ambos tienen paquetes independientes. También podés compilar el complemento con `node build.mjs --inicio`.
+
+1. Abrí **Inicio Brisa → Abrir Accesibilidad** en la TV. Leé el aviso y activá **Inicio Brisa** si estás de acuerdo y el equipo lo permite.
+2. Desde otra app, pulsá Inicio. Es posible que Google TV aparezca brevemente. La respuesta al despertar depende de cuándo Android active el servicio y del evento que emita la TV.
+3. Para suspender la redirección abrí **Todas las apps → Inicio Brisa → Pausar**. Para desconectarla por completo desactivá **Inicio Brisa** en los ajustes de Accesibilidad. También podés desinstalar solo el complemento.
+
+El complemento escucha únicamente cambios de estado de ventanas del paquete de Google TV. Compara su clase con las actividades de inicio que declara Android. No lee texto, teclas, el árbol de vistas ni capturas de pantalla. No pide acceso a Internet ni graba eventos. Guarda localmente si pausaste la función. Si la TV impide activar el servicio o abrir Brisa desde segundo plano, se puede seguir usando Brisa manualmente.

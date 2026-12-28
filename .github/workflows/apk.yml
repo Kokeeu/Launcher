@@ -39,3 +39,15 @@ jobs:
             out/Brisa.apk.sha256
             out/Inicio.png
             out/Apps.png
+      - name: Probar y compilar el acceso opcional a Brisa
+        env:
+          BRISA_KEYSTORE_B64: ${{ secrets.BRISA_KEYSTORE_B64 }}
+          BRISA_PASSWORD: ${{ secrets.BRISA_PASSWORD }}
+        run: node build.mjs --inicio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Inicio-Brisa
+          if-no-files-found: error
+          path: |
+            out/InicioBrisa.apk
+            out/InicioBrisa.apk.sha256

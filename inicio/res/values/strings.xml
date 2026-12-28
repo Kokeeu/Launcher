@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title">Inicio Brisa</string>
+    <string name="description">Abre Brisa cuando aparece el menú principal de Google TV. Solo comprueba el nombre de la app y de la ventana. No lee la pantalla, no escucha teclas y no envía datos. Podés desactivarlo aquí.</string>
+</resources>
